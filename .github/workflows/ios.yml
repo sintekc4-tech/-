@@ -1,0 +1,19 @@
+name: IPA
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: unzip -o wipecoder-ios.zip
+      - name: Build
+        run: |
+          APP=Payload/Wipecoder.app
+          mkdir -p $APP
+          xcrun -sdk iphoneos swiftc -target arm64-apple-ios15.0 -parse-as-library ios/main.swift -o $APP/Wipecoder
+          cp ios/Info.plist ios/index.html $APP/
+          zip -r wipecoder.ipa Payload
+      - uses: actions/upload-artifact@v6
+        with:
+          name: wipecoder-ipa
+          path: wipecoder.ipa
